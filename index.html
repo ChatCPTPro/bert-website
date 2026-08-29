@@ -193,8 +193,8 @@
   @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .plate svg,:root:not([data-theme="light"]) .vignette svg,:root:not([data-theme="light"]) .hero-art{filter:brightness(.84) saturate(.92)}}
   :root[data-theme="dark"] .plate svg,:root[data-theme="dark"] .vignette svg,:root[data-theme="dark"] .hero-art{filter:brightness(.84) saturate(.92)}
 
-  /* ---- what we do ---- */
-  .dowrap{background:var(--paper-2)}
+  /* ---- what we do (in hero) ---- */
+  .hero-do{margin-top:clamp(2.5rem,6vw,4rem)}
   .grid4{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(1.6rem,4vw,3rem);margin-top:2.6rem}
   @media (max-width:640px){.grid4{grid-template-columns:1fr}}
   .vignette{display:flex;gap:1.2rem;align-items:flex-start}
@@ -285,7 +285,6 @@
     <a class="nav-home btn btn--sm btn--ghost" href="#top">Home</a>
     <nav class="nav-links" id="navlinks" aria-label="Primary">
       <a href="#story">Our story</a>
-      <a href="#work">What we do</a>
       <a href="#recognition">Recognition</a>
       <a href="#involved">Get involved</a>
     </nav>
@@ -297,11 +296,91 @@
   <section class="hero">
     <div class="hero-copy reveal">
       <p class="eyebrow">Brockham, Surrey &middot; Volunteers since 2013</p>
-      <h1>When the water rises, the village turns out.</h1>
-      <p class="lead">BERT is Brockham&rsquo;s volunteer resilience team &mdash; more than fifty trained neighbours ready to help when floods, storms or hard times reach the village.</p>
+      <h1>Providing community support where it&rsquo;s needed.</h1>
+      <p class="lead">The Brockham Emergency Response Team (BERT) is Brockham&rsquo;s volunteer resilience team &mdash; more than fifty trained neighbours ready to help when floods, storms or hard times reach the village.</p>
+      <div class="hero-do" id="work">
+        <div class="reveal" style="max-width:52ch">
+          <p class="eyebrow">What we do</p>
+          <h2>Practical help, close to home.</h2>
+        </div>
+        <div class="grid4">
+          <div class="vignette reveal">
+            <div class="art">
+              <svg viewBox="0 0 120 120" role="img" aria-label="Watercolour of stacked sandbags holding back rising floodwater">
+                <g filter="url(#wc3)" style="mix-blend-mode:multiply">
+                  <rect x="12" y="60" width="42" height="18" rx="9" fill="#9C8A5E" fill-opacity="0.82"/>
+                  <rect x="58" y="60" width="42" height="18" rx="9" fill="#9C8A5E" fill-opacity="0.82"/>
+                  <rect x="28" y="44" width="42" height="18" rx="9" fill="#8C7B50" fill-opacity="0.82"/>
+                  <rect x="70" y="44" width="32" height="18" rx="9" fill="#8C7B50" fill-opacity="0.82"/>
+                  <rect x="44" y="28" width="42" height="18" rx="9" fill="#9C8A5E" fill-opacity="0.82"/>
+                </g>
+                <g filter="url(#wc2)" style="mix-blend-mode:multiply">
+                  <path d="M0,84 C24,74 40,90 64,82 C84,75 100,88 120,82 L120,120 L0,120 Z" fill="#6E93A6" fill-opacity="0.7"/>
+                </g>
+              </svg>
+            </div>
+            <div>
+              <h3>Flood &amp; storm response</h3>
+              <p>We turn out in severe weather to move sandbags, steer water away from homes and check on elderly and vulnerable residents.</p>
+            </div>
+          </div>
+          <div class="vignette reveal">
+            <div class="art">
+              <svg viewBox="0 0 120 120" role="img" aria-label="Watercolour of a spade beside a cleared drainage ditch running with clear water">
+                <g filter="url(#wc3)" style="mix-blend-mode:multiply">
+                  <path d="M0,58 C30,52 44,70 60,64 C78,58 92,64 120,58 L120,120 L0,120 Z" fill="#6F8A56" fill-opacity="0.7"/>
+                  <path d="M26,88 C48,79 72,79 94,88 C74,100 46,100 26,88 Z" fill="#5E7E92" fill-opacity="0.72"/>
+                </g>
+                <g filter="url(#wc3)" style="mix-blend-mode:multiply" stroke="#4A4636" stroke-width="4" stroke-linecap="round">
+                  <line x1="88" y1="16" x2="70" y2="72"/>
+                </g>
+                <g filter="url(#wc3)" style="mix-blend-mode:multiply"><path d="M64,66 l16,6 l-6,17 l-16,-6 z" fill="#7A7460" fill-opacity="0.85"/></g>
+              </svg>
+            </div>
+            <div>
+              <h3>Ditches &amp; drains</h3>
+              <p>Organised working parties keep the village&rsquo;s ditches, gullies and drains running clear before the winter rain arrives.</p>
+            </div>
+          </div>
+          <div class="vignette reveal">
+            <div class="art">
+              <svg viewBox="0 0 120 120" role="img" aria-label="Watercolour of a paper pharmacy bag and a medicine bottle">
+                <g filter="url(#wc3)" style="mix-blend-mode:multiply">
+                  <path d="M40,44 h34 l6,54 h-46 z" fill="#C7BE9E" fill-opacity="0.88"/>
+                  <path d="M40,44 q17,-15 34,0" fill="none" stroke="#8A8362" stroke-width="3"/>
+                  <rect x="78" y="58" width="17" height="40" rx="5" fill="#7FA0A6" fill-opacity="0.82"/>
+                  <rect x="82" y="49" width="9" height="11" fill="#7FA0A6" fill-opacity="0.82"/>
+                </g>
+              </svg>
+            </div>
+            <div>
+              <h3>Prescriptions &amp; shopping</h3>
+              <p>Volunteers collect prescriptions for the housebound and do essential shopping for anyone who cannot get out.</p>
+            </div>
+          </div>
+          <div class="vignette reveal">
+            <div class="art">
+              <svg viewBox="0 0 120 120" role="img" aria-label="Watercolour of an open cardboard food box packed with a tin and a loaf">
+                <g filter="url(#wc3)" style="mix-blend-mode:multiply">
+                  <path d="M28,58 l64,0 l-6,44 l-52,0 z" fill="#B79A6B" fill-opacity="0.88"/>
+                  <path d="M28,58 l-8,-13 l60,0 l8,13 z" fill="#C9AE80" fill-opacity="0.82"/>
+                  <path d="M92,58 l8,-13 l-60,0 l-8,13 z" fill="#A98C5E" fill-opacity="0.82"/>
+                  <rect x="44" y="42" width="16" height="22" rx="3" fill="#8C9AA0" fill-opacity="0.88"/>
+                  <ellipse cx="73" cy="52" rx="13" ry="9" fill="#B87B45" fill-opacity="0.85"/>
+                </g>
+              </svg>
+            </div>
+            <div>
+              <h3>Food boxes &amp; alerts</h3>
+              <p>We pack and deliver food boxes for local families, and run a community email service for news and severe-weather warnings.</p>
+            </div>
+          </div>
+        </div>
+      </div>
       <div class="hero-cta">
         <a class="btn" href="#involved">Become a volunteer</a>
         <a class="btn btn--ghost" href="#involved">Support our work</a>
+        <a class="btn" href="mailto:subscribe@BertBrockham.org.uk">Subscribe to Alerts</a>
       </div>
     </div>
     <div class="hero-art">
@@ -390,88 +469,6 @@
         </svg>
         <figcaption>The Mole in spate &mdash; Brockham, December 2013</figcaption>
       </figure>
-    </div>
-  </section>
-
-  <section class="dowrap section" id="work">
-    <div class="wrap">
-      <div class="reveal" style="max-width:52ch">
-        <p class="eyebrow">What we do</p>
-        <h2>Practical help, close to home.</h2>
-      </div>
-      <div class="grid4">
-        <div class="vignette reveal">
-          <div class="art">
-            <svg viewBox="0 0 120 120" role="img" aria-label="Watercolour of stacked sandbags holding back rising floodwater">
-              <g filter="url(#wc3)" style="mix-blend-mode:multiply">
-                <rect x="12" y="60" width="42" height="18" rx="9" fill="#9C8A5E" fill-opacity="0.82"/>
-                <rect x="58" y="60" width="42" height="18" rx="9" fill="#9C8A5E" fill-opacity="0.82"/>
-                <rect x="28" y="44" width="42" height="18" rx="9" fill="#8C7B50" fill-opacity="0.82"/>
-                <rect x="70" y="44" width="32" height="18" rx="9" fill="#8C7B50" fill-opacity="0.82"/>
-                <rect x="44" y="28" width="42" height="18" rx="9" fill="#9C8A5E" fill-opacity="0.82"/>
-              </g>
-              <g filter="url(#wc2)" style="mix-blend-mode:multiply">
-                <path d="M0,84 C24,74 40,90 64,82 C84,75 100,88 120,82 L120,120 L0,120 Z" fill="#6E93A6" fill-opacity="0.7"/>
-              </g>
-            </svg>
-          </div>
-          <div>
-            <h3>Flood &amp; storm response</h3>
-            <p>We turn out in severe weather to move sandbags, steer water away from homes and check on elderly and vulnerable residents.</p>
-          </div>
-        </div>
-        <div class="vignette reveal">
-          <div class="art">
-            <svg viewBox="0 0 120 120" role="img" aria-label="Watercolour of a spade beside a cleared drainage ditch running with clear water">
-              <g filter="url(#wc3)" style="mix-blend-mode:multiply">
-                <path d="M0,58 C30,52 44,70 60,64 C78,58 92,64 120,58 L120,120 L0,120 Z" fill="#6F8A56" fill-opacity="0.7"/>
-                <path d="M26,88 C48,79 72,79 94,88 C74,100 46,100 26,88 Z" fill="#5E7E92" fill-opacity="0.72"/>
-              </g>
-              <g filter="url(#wc3)" style="mix-blend-mode:multiply" stroke="#4A4636" stroke-width="4" stroke-linecap="round">
-                <line x1="88" y1="16" x2="70" y2="72"/>
-              </g>
-              <g filter="url(#wc3)" style="mix-blend-mode:multiply"><path d="M64,66 l16,6 l-6,17 l-16,-6 z" fill="#7A7460" fill-opacity="0.85"/></g>
-            </svg>
-          </div>
-          <div>
-            <h3>Ditches &amp; drains</h3>
-            <p>Organised working parties keep the village&rsquo;s ditches, gullies and drains running clear before the winter rain arrives.</p>
-          </div>
-        </div>
-        <div class="vignette reveal">
-          <div class="art">
-            <svg viewBox="0 0 120 120" role="img" aria-label="Watercolour of a paper pharmacy bag and a medicine bottle">
-              <g filter="url(#wc3)" style="mix-blend-mode:multiply">
-                <path d="M40,44 h34 l6,54 h-46 z" fill="#C7BE9E" fill-opacity="0.88"/>
-                <path d="M40,44 q17,-15 34,0" fill="none" stroke="#8A8362" stroke-width="3"/>
-                <rect x="78" y="58" width="17" height="40" rx="5" fill="#7FA0A6" fill-opacity="0.82"/>
-                <rect x="82" y="49" width="9" height="11" fill="#7FA0A6" fill-opacity="0.82"/>
-              </g>
-            </svg>
-          </div>
-          <div>
-            <h3>Prescriptions &amp; shopping</h3>
-            <p>Volunteers collect prescriptions for the housebound and do essential shopping for anyone who cannot get out.</p>
-          </div>
-        </div>
-        <div class="vignette reveal">
-          <div class="art">
-            <svg viewBox="0 0 120 120" role="img" aria-label="Watercolour of an open cardboard food box packed with a tin and a loaf">
-              <g filter="url(#wc3)" style="mix-blend-mode:multiply">
-                <path d="M28,58 l64,0 l-6,44 l-52,0 z" fill="#B79A6B" fill-opacity="0.88"/>
-                <path d="M28,58 l-8,-13 l60,0 l8,13 z" fill="#C9AE80" fill-opacity="0.82"/>
-                <path d="M92,58 l8,-13 l-60,0 l-8,13 z" fill="#A98C5E" fill-opacity="0.82"/>
-                <rect x="44" y="42" width="16" height="22" rx="3" fill="#8C9AA0" fill-opacity="0.88"/>
-                <ellipse cx="73" cy="52" rx="13" ry="9" fill="#B87B45" fill-opacity="0.85"/>
-              </g>
-            </svg>
-          </div>
-          <div>
-            <h3>Food boxes &amp; alerts</h3>
-            <p>We pack and deliver food boxes for local families, and run a community email service for news and severe-weather warnings.</p>
-          </div>
-        </div>
-      </div>
     </div>
   </section>
 
