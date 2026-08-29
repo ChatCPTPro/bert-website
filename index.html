@@ -138,15 +138,12 @@
   .nav-links{display:flex;align-items:center;gap:1.9rem}
   .nav-links a{font-family:"Marcellus",serif;font-size:.9rem;letter-spacing:.05em;color:var(--ink)}
   .nav-links a:hover{color:var(--water);text-decoration:none}
-  .nav-links a.btn:hover{color:var(--on-estate)}
-  .nav-toggle{display:none}
+  .nav-home{display:none}
 
   @media (max-width:880px){
-    .nav-links{position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:flex-start;
-      gap:1.15rem;background:var(--paper);border-bottom:1px solid var(--line);padding:1.5rem var(--pad);
-      transform:translateY(-8px);opacity:0;pointer-events:none;transition:.2s ease}
-    .nav-links.open{transform:none;opacity:1;pointer-events:auto}
-    .nav-toggle{display:inline-block}
+    .nav-inner{flex-wrap:wrap}
+    .nav-links{order:3;width:100%;flex-wrap:wrap;gap:1.15rem 1.6rem}
+    .nav-home{display:inline-block}
   }
 
   /* ---- buttons ---- */
@@ -285,13 +282,12 @@
       <b>BERT</b>
       <small>Community Support in the Countryside</small>
     </a>
-    <button class="nav-toggle btn btn--sm btn--ghost" aria-expanded="false" aria-controls="navlinks">Menu</button>
+    <a class="nav-home btn btn--sm btn--ghost" href="#top">Home</a>
     <nav class="nav-links" id="navlinks" aria-label="Primary">
       <a href="#story">Our story</a>
       <a href="#work">What we do</a>
       <a href="#recognition">Recognition</a>
       <a href="#involved">Get involved</a>
-      <a class="btn btn--sm" href="#involved">Donate</a>
     </nav>
   </div>
 </header>
@@ -573,21 +569,6 @@
 
 <script>
   (function () {
-    var toggle = document.querySelector('.nav-toggle');
-    var links = document.getElementById('navlinks');
-    if (toggle && links) {
-      toggle.addEventListener('click', function () {
-        var open = links.classList.toggle('open');
-        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      });
-      links.addEventListener('click', function (e) {
-        if (e.target.tagName === 'A') {
-          links.classList.remove('open');
-          toggle.setAttribute('aria-expanded', 'false');
-        }
-      });
-    }
-
     var revealables = document.querySelectorAll('.reveal');
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
     if (reduce || !('IntersectionObserver' in window)) {
