@@ -11,6 +11,12 @@ for (const d of document.querySelectorAll('#parts>[data-part]'))
   parts[d.dataset.part] = { name: d.querySelector('dt').textContent, text: d.querySelector('dd').textContent };
 parts.can = { name: 'Water can', text: '' };
 
+// Close views of the engine controls, near enough to read their labels.
+const LEVERS = { cam: [1.5, 3, 6.4], look: [.9, 2.6, 1.5] };
+const KNOB = { cam: [2, 3.7, -6.2], look: [1.45, 2.8, -1.2] };
+const CONTROLS = { tap: LEVERS, choke: LEVERS, ignition: KNOB };
+const setting = on => on ? 'ON' : 'OFF';
+
 // What each step does to the machine, the part to tap, and where to look from.
 const DO = {
   site:        { cam: [-9, 7, 14], look: [-1, 2, 1] },
@@ -24,14 +30,14 @@ const DO = {
   close:       { part: 'plug', set: { open: 0 }, cam: [-7.5, 8, 6.5], look: [-2.1, 4.1, 0] },
   oil:         { part: 'oil', set: { oil: 1 }, cam: [-1.5, 3.2, 8.5], look: [.3, 2, .5] },
   fuel:        { part: 'tank', set: { fuel: 1 }, cam: [3, 9, 7], look: [.6, 3.9, 0] },
-  tapon:       { part: 'tap', set: { tap: 1 }, cam: [1.8, 3.8, 7.5], look: [.8, 2.7, .8] },
-  choke:       { part: 'choke', set: { choke: 1 }, cam: [1.8, 3.8, 7.5], look: [.8, 2.7, .8] },
-  ignition:    { part: 'ignition', set: { ignition: 1 }, cam: [9, 5, -3.6], look: [2, 3, -.7] },
+  tapon:       { part: 'tap', set: { tap: 1 }, ...LEVERS },
+  choke:       { part: 'choke', set: { choke: 1 }, ...LEVERS },
+  ignition:    { part: 'ignition', set: { ignition: 1 }, ...KNOB },
   recoil:      { part: 'recoil', set: { run: 1 }, pull: true, cam: [11, 5.5, 4.5], look: [2.2, 2.9, 0] },
-  chokeoff:    { part: 'choke', set: { choke: 0 }, cam: [1.8, 3.8, 7.5], look: [.8, 2.7, .8] },
+  chokeoff:    { part: 'choke', set: { choke: 0 }, ...LEVERS },
   flow:        { cam: [2, 11, 27], look: [3, 1, 3.6] },
-  ignitionoff: { part: 'ignition', set: { ignition: 0, run: 0 }, cam: [9, 5, -3.6], look: [2, 3, -.7] },
-  tapoff:      { part: 'tap', set: { tap: 0 }, cam: [1.8, 3.8, 7.5], look: [.8, 2.7, .8] },
+  ignitionoff: { part: 'ignition', set: { ignition: 0, run: 0 }, ...KNOB },
+  tapoff:      { part: 'tap', set: { tap: 0 }, ...LEVERS },
   drain:       { part: 'drain', set: { drain: 1, fill: 0 }, cam: [-9.5, 3.4, 6], look: [-3, 1.7, .2] },
 };
 const steps = [...document.querySelectorAll('#steps>[data-step]')].map(li => ({
@@ -106,7 +112,7 @@ function start() {
   }
   function benchView() {
     const d = bench.radius / Math.sin(17 * Math.PI / 180) * 1.05 / Math.min(1, camera.aspect);
-    camera.position.set(-.55, .42, .72).setLength(d); orbit.target.set(0, 0, 0); fly = null; dirty = 2;
+    camera.position.set(-.55, .42, bench.name === 'ignition' ? -.72 : .72).setLength(d); orbit.target.set(0, 0, 0); fly = null; dirty = 2;
   }
   function closeBench(quiet) {
     if (!bench) return;
@@ -205,7 +211,7 @@ function start() {
     $('pins').replaceChildren();
     pins = names.map(n => {
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'pin' + (target ? ' target' : ''); b.dataset.pin = n;
+      b.type = 'button'; b.className = 'pin' + (target ? ' target' : '') + (n === 'choke' || n === 'ignition' ? ' below' : ''); b.dataset.pin = n;
       const dot = document.createElement('i'), tag = document.createElement('span');
       tag.textContent = label || parts[n].name;
       b.append(dot, tag);
@@ -317,10 +323,19 @@ function start() {
   }
   function explorePins() { setPins(Object.keys(parts).filter(p => p !== 'can')); }
   function explainPart(name) {
-    card(parts[name].name, [parts[name].text]);
+    const control = !bench && CONTROLS[name];
+    card(parts[name].name, [parts[name].text], control && [`Now set to ${setting(want[name])}.`, 'now']);
     pins.forEach(b => b.classList.toggle('on', b.dataset.pin === name));
     buttons(bench ? ['Back to whole machine', () => { closeBench(); explainPart(name); }, true] : ['Turn this part on its own', () => openBench(name), true],
+      control && [`Move it to ${setting(!want[name])}`, () => flip(name)],
       !bench && [want.run ? 'Stop the water' : 'Show water flowing', toggleRun]);
+  }
+  function flip(name) {
+    want = { ...want, [name]: want[name] ? 0 : 1 };
+    if (!want.tap || !want.ignition) want.run = 0;
+    dirty = 2;
+    explainPart(name);
+    [...$('actions').children][1].focus({ preventScroll: true });
   }
   function toggleRun() {
     const on = !want.run;
@@ -437,7 +452,7 @@ function start() {
   function tapPart(name) {
     if (mode === 'explore') {
       if (!parts[name] || name === 'can') return;
-      if (bench) openBench(name); else explainPart(name);
+      if (bench) openBench(name); else { explainPart(name); if (CONTROLS[name]) goTo(CONTROLS[name]); }
       say('part-' + name);
       return;
     }
@@ -447,7 +462,7 @@ function start() {
       if (done) return;
       if (name !== s.part) return tell(`That is the ${parts[name].name.toLowerCase()}. Look for the marker.`, 'bad');
       act(s); done = true;
-      tell(s.id === 'pump' ? 'Click. The pump is locked on.' : s.id === 'recoil' ? 'The engine is running.' : 'Done.', 'good');
+      tell(s.id === 'pump' ? 'Click. The pump is locked on.' : s.id === 'recoil' ? 'The engine is running.' : CONTROLS[name] ? `Done. The ${parts[name].name.toLowerCase()} is ${setting(want[name])}.` : 'Done.', 'good');
       setPins([]); stepButtons();
       [...$('actions').children].at(-1)?.focus({ preventScroll: true });
     } else if (mode === 'practice' && left.length) practise(name);

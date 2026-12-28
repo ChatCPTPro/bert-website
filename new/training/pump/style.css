@@ -34,6 +34,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pin.on{z-index:2}
 .pin.on i{width:22px;height:22px}
 .pin.target i{width:26px;height:26px}
+.pin.below span{bottom:auto;top:100%}
 .pin.target span{visibility:visible;background:var(--act);color:#fff}
 .tools{position:absolute;left:.75rem;top:.75rem;display:flex;gap:.5rem}
 .tools button,#voice,#print{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.4rem .8rem;min-height:44px;font-size:.95rem}
@@ -50,6 +51,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #card:focus{outline:none}
 #card h2{font-size:1.7rem;margin-bottom:.6rem}
 #card p+p{margin-top:.7rem}
+#card .now{font-weight:600}
 #card .why{color:var(--soft)}
 #card .src{font-size:.88rem;color:var(--soft)}
 #card ul{margin:.6rem 0 0;padding-left:1.2rem}

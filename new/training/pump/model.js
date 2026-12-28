@@ -16,6 +16,9 @@ const M = {
   casing: mat(0x7d8a86, .5, .35),
   rubber: mat(0x1b1d1d, .95, 0),
   act: mat(0xd9601a, .5, .05),
+  panel: mat(0x3a403e, .6, .1),
+  slot: mat(0x0b0d0d, .9, 0),
+  print: new T.MeshBasicMaterial({ color: 0xffffff }),
   hot: mat(0x8d7c6c, .5, .7),
   suction: mat(0x3c6b4c, .7, 0),
   discharge: mat(0x2f6590, .8, 0),
@@ -57,6 +60,27 @@ const pipe = (pts, r, m, bend = .45) => {
   }
   path.add(new T.LineCurve3(from, pts[pts.length - 1]));
   return mesh(new T.TubeGeometry(path, pts.length * 14, r, 12), m);
+};
+
+// ON and OFF as printed on the engine, drawn as shapes so they stay sharp. Faces +z.
+const LETTER = {
+  N: [[0, 0], [0, 1], [.2, 1], [.52, .36], [.52, 1], [.7, 1], [.7, 0], [.5, 0], [.18, .64], [.18, 0]],
+  F: [[0, 0], [0, 1], [.6, 1], [.6, .82], [.18, .82], [.18, .58], [.52, .58], [.52, .4], [.18, .4], [.18, 0]],
+};
+const label = (text, h, x, y, z) => {
+  const shapes = [], width = text.length * .88 - .18;
+  [...text].forEach((c, i) => {
+    const dx = i * .88 - width / 2;
+    const s = new T.Shape();
+    if (c === 'O') {
+      s.absellipse(dx + .36, .5, .36, .5, 0, Math.PI * 2);
+      s.holes.push(new T.Path().absellipse(dx + .36, .5, .19, .33, 0, Math.PI * 2));
+    } else LETTER[c].forEach(([a, b], n) => n ? s.lineTo(a + dx, b) : s.moveTo(a + dx, b));
+    shapes.push(s);
+  });
+  const o = mesh(new T.ShapeGeometry(shapes, 20).translate(0, -.5, 0).scale(h, h, 1), M.print, x, y, z);
+  o.castShadow = o.receiveShadow = false;
+  return o;
 };
 
 export function buildMachine() {
@@ -119,24 +143,31 @@ export function buildMachine() {
     box(3.4, .22, 2.6, M.dark, .9, 1.02, 0),
     box(2.3, 1.7, 1.9, M.block, .8, 2, 0, .2),
     cyl(1, .5, M.block, -.45, 2.3, 0, 'x'));
-  for (let i = 0; i < 6; i++) engine.add(box(1.5, .07, 1.7, M.metal, .8, 2.95 + i * .13, -.35, .02));
+  for (let i = 0; i < 6; i++) engine.add(box(1.5, .07, 1.3, M.metal, .8, 2.95 + i * .13, -.25, .02));
   const tank = new T.Group();
   add(tank, box(2.6, .95, 2.3, M.cover, .7, 4.12, -.25, .3), cyl(.42, .24, M.act, .5, 4.7, -.4));
   engine.add(part('tank', tank, V(.5, 4.85, -.4), .5));
   // air filter and controls, on the near side
-  add(engine, box(1.25, 1.05, .75, M.dark, .9, 3.35, 1.42, .16), box(1.2, .55, .5, M.block, .9, 2.55, 1.3, .08));
-  const lever = (name, x, y) => {
-    const g = at(new T.Group(), x, y, 1.62);
-    add(g, cyl(.13, .16, M.metal, 0, 0, 0, 'z'), box(.6, .17, .12, M.act, .28, 0, .08, .05));
-    engine.add(part(name, g, V(.25, 0, .15), .3));
-    return g;
+  add(engine, box(1.25, .95, .75, M.dark, .9, 3.62, 1.42, .16), box(1.4, 1.3, .5, M.panel, .9, 2.5, 1.3, .08));
+  // Two levers that slide in slots. Positions follow the engine manual, figures 11, 12, 15 and 16:
+  // choke on top with ON at the left, fuel tap below with OFF at the left.
+  const lever = (name, y, h, labelY, leftText, rightText) => {
+    const g = at(new T.Group(), .9, y, 1);
+    const arm = new T.Group();
+    add(arm, box(.2, h, .34, M.act, 0, 0, .7, .04));
+    const slot = mesh(new T.RoundedBoxGeometry(1, h + .06, .04, 2, .015), M.slot, 0, 0, .55);
+    add(g, slot, label(leftText, .15, -.32, labelY, .556), label(rightText, .15, .32, labelY, .556));
+    part(name, g);
+    g.add(arm); part(name, arm, V(0, 0, .87), .2); groups[name].pop();
+    engine.add(g);
+    return arm;
   };
-  const tap = lever('tap', .62, 2.4);
-  const choke = lever('choke', .62, 2.78);
+  const choke = lever('choke', 2.74, .13, .24, 'ON', 'OFF');
+  const tap = lever('tap', 2.38, .26, -.31, 'OFF', 'ON');
   // exhaust, on the far side
   const exhaust = new T.Group();
-  add(exhaust, box(1.5, 1, .7, M.hot, .7, 3.05, -1.5, .16), cyl(.13, .45, M.hot, 1.35, 3.1, -1.98, 'z'));
-  engine.add(part('exhaust', exhaust, V(.7, 3.2, -1.9)));
+  add(exhaust, box(1.5, 1, .7, M.hot, .1, 3.05, -1.5, .16), cyl(.13, .45, M.hot, -.4, 3.1, -1.98, 'z'));
+  engine.add(part('exhaust', exhaust, V(.1, 3.2, -1.9)));
   // oil dipstick
   const oil = at(new T.Group(), .1, 1.55, 1.02);
   add(oil, cyl(.2, .2, M.act, 0, 0, .1, 'z'), cyl(.045, .8, M.metal, 0, 0, -.4, 'z'));
@@ -152,10 +183,12 @@ export function buildMachine() {
   grip.add(box(.2, .22, .8, M.act, 0, 0, 0, .09));
   engine.add(part('recoil', grip, V(.1, 0, 0), .42));
   // ignition switch
-  engine.add(box(.35, .85, .7, M.dark, 2.1, 3.42, -1.1, .08));
-  const ignition = at(new T.Group(), 2.31, 3.45, -1.1);
-  add(ignition, cyl(.24, .1, M.metal, 0, 0, 0, 'x'), box(.16, .42, .13, M.act, .09, 0, 0, .05));
-  engine.add(part('ignition', ignition, V(.15, 0, 0), .38));
+  // A knob on the side beside the starter: OFF above ON (engine manual figure 13, pump manual figure 5).
+  const knob = at(new T.Group(), 1.62, 2.78, -1.18); knob.rotation.y = Math.PI;
+  const ignition = new T.Group();
+  add(ignition, cyl(.27, .12, M.metal, 0, 0, .06, 'z'), box(.64, .11, .13, M.act, .02, 0, .17, .04), box(.15, .045, .02, M.print, .25, 0, .236, .008));
+  add(knob, box(1.08, .95, .3, M.panel, .24, 0, -.15, .06), label('OFF', .13, .52, .22, .006), label('ON', .13, .52, -.14, .006), ignition);
+  engine.add(part('ignition', knob, V(0, 0, .25), .34));
   // coupling
   add(engine, cyl(1.2, .3, M.metal, -.85, 2.3, 0, 'x'), ring(1.12, .1, M.dark, -1.02, 2.3, 0), cyl(.3, .3, M.dark, -1.05, 2.3, 0, 'x'));
 
@@ -320,9 +353,9 @@ export function buildMachine() {
     fillWater.visible = s.fill > .02;
     drain.position.set(mix(-3.12, -4.1, s.drain), mix(1.35, 1.2, s.drain), .5);
     drip.visible = s.drain > .5 && s.fill > .03;
-    tap.rotation.z = mix(Math.PI, 0, s.tap);
-    choke.rotation.z = mix(Math.PI, 0, s.choke);
-    ignition.rotation.x = mix(1.2, 0, s.ignition);
+    tap.rotation.y = mix(-.45, .45, s.tap);
+    choke.rotation.y = mix(.45, -.45, s.choke);
+    ignition.rotation.z = mix(.42, -.25, s.ignition);
     const pull = s.pull;
     grip.position.set(2.55 + pull * 1.5, 2.95 + pull * .7, 0);
     const a = V(2.4, 2.9, 0), len = a.distanceTo(grip.position);
