@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Water pump training | BERT</title>
+<meta name="description" content="An interactive 3D course on setting up, starting and stopping BERT's petrol water pump.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#text">Skip to the written guide</a>
+<p class="draft">Training draft. Don't rely on it to run the pump until BERT has checked every step.</p>
+
+<header class="top">
+  <div>
+    <a class="home" href="../../">BERT</a>
+    <h1>Petrol water pump</h1>
+  </div>
+  <div class="modes" role="group" aria-label="Choose how to learn" hidden>
+    <button type="button" data-mode="explore">Explore</button>
+    <button type="button" data-mode="guided">Guided setup</button>
+    <button type="button" data-mode="practice">Practice</button>
+  </div>
+</header>
+
+<main>
+  <section class="course" id="course" aria-label="Interactive 3D course" hidden>
+    <div class="stage" id="stage">
+      <canvas id="view" tabindex="0" role="img" aria-label="3D model of the pump, engine and hoses. Use the arrow keys to turn it, and plus or minus to zoom. Every action also has a button."></canvas>
+      <div class="pins" id="pins"></div>
+      <div class="tools">
+        <button type="button" id="inside" aria-pressed="false">See inside</button>
+        <button type="button" id="reset">Reset view</button>
+      </div>
+      <div class="turns" role="group" aria-label="Turn and zoom the model">
+        <button type="button" data-turn="left" aria-label="Turn left">←</button>
+        <button type="button" data-turn="right" aria-label="Turn right">→</button>
+        <button type="button" data-turn="up" aria-label="Look from higher">↑</button>
+        <button type="button" data-turn="down" aria-label="Look from lower">↓</button>
+        <button type="button" data-turn="in" aria-label="Zoom in">+</button>
+        <button type="button" data-turn="out" aria-label="Zoom out">−</button>
+      </div>
+      <p class="tip" id="tip">Drag to turn. Pinch or scroll to zoom.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-top">
+        <p class="count" id="count"></p>
+        <button type="button" id="voice" aria-pressed="true">Voice on</button>
+      </div>
+      <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+      <div id="card" tabindex="-1"></div>
+      <p id="feedback" role="status"></p>
+      <div class="actions" id="actions"></div>
+      <details id="picker"><summary>Choose a part from a list</summary><div id="partlist"></div></details>
+    </div>
+  </section>
+  <p class="nogl" id="nogl">The 3D course needs JavaScript and 3D graphics. The full written guide is below.</p>
+
+  <section class="text" id="text">
+    <div class="text-head">
+      <h2>Written guide</h2>
+      <button type="button" id="print" hidden>Print</button>
+    </div>
+    <p>The same steps, for reading or printing. Steps marked <b>To be confirmed</b> cover the engine. They need checking against the engine's own manual.</p>
+
+    <ol id="steps">
+      <li data-step="site" data-src="Pump manual, pages 121 and 127">
+        <h3>Choose a safe spot</h3>
+        <p class="do">Work outdoors, on firm and level ground. Keep anything that could burn well away from the engine.</p>
+        <p class="why">Exhaust fumes contain carbon monoxide, which can kill. Never run the engine in a closed space. Wear ear protection and safety goggles.</p>
+      </li>
+      <li data-step="brake" data-src="Pump manual, pages 121 and 125">
+        <h3>Put the wheel brake on</h3>
+        <p class="do">Press the brake pedal down to lock the wheels.</p>
+        <p class="why">The machine must not move while it is running. You can chock the wheels as well.</p>
+      </li>
+      <li data-step="frame" data-src="Pump manual, page 125">
+        <h3>Fold out the mounting frame</h3>
+        <p class="do">Turn the two locking levers down and push them in. Fold the frame out, then pull the levers out and turn them upright to lock it.</p>
+        <p class="why">This frame supports the pump. Check that both levers are locked before you go on.</p>
+      </li>
+      <li data-step="pump" data-src="Pump manual, pages 125 and 126">
+        <h3>Connect the pump to the engine</h3>
+        <p class="do">Hold the pump by its frame. Line up the three locating pins and the two pins at the back, then push it firmly until you hear a click.</p>
+        <p class="why">Keep the coupling clean, and don't force it. The pump is heavy, so ask someone to help. The engine won't start unless the pump is connected properly.</p>
+      </li>
+      <li data-step="inlet" data-src="Pump manual, pages 121 and 126">
+        <h3>Connect the suction hose</h3>
+        <p class="do">Fit the strainer to the end of the hose. Check the rubber gasket is seated, clamp the hose to the front port, and put the strainer in the water.</p>
+        <p class="why">Even a small air leak here can stop the pump drawing water. The strainer keeps out stones that would damage the pump.</p>
+      </li>
+      <li data-step="outlet" data-src="Pump manual, pages 121 and 126">
+        <h3>Connect the discharge hose</h3>
+        <p class="do">Check the gasket, then clamp the discharge hose to the upper port. Lay the hose out straight, with its end well away from the pump.</p>
+        <p class="why">Make sure the water has somewhere safe to drain. Never point it at electrical equipment. Protect the hose if vehicles could cross it.</p>
+      </li>
+      <li data-step="open" data-src="Pump manual, page 127">
+        <h3>Take out the filler plug</h3>
+        <p class="do">Unscrew the filler plug on top of the pump and lift it out.</p>
+        <p class="why">The pump has to be full of water before it can draw any more. This is called priming.</p>
+      </li>
+      <li data-step="fill" data-src="Pump manual, page 127">
+        <h3>Fill the pump with water</h3>
+        <p class="do">Pour in water until the pump is completely full, with no air gap.</p>
+        <p class="why">Never run the pump dry. You only need to fill it again if it has been drained or has lost its water supply.</p>
+      </li>
+      <li data-step="close" data-src="Pump manual, page 127">
+        <h3>Put the filler plug back</h3>
+        <p class="do">Screw the filler plug back in firmly.</p>
+        <p class="why">A loose plug lets air in, and the pump may lose its prime.</p>
+      </li>
+      <li data-step="oil" data-tbc data-src="Engine manual needed">
+        <h3>Check the engine oil</h3>
+        <p class="do">With the engine cold and level, check the oil on the dipstick.</p>
+        <p class="why">The engine has a low oil cut-out. It can also shut down if the machine is on a slope of more than ten degrees.</p>
+      </li>
+      <li data-step="fuel" data-tbc data-src="Engine manual needed. Fuel type and cooling: pump manual, pages 121 and 122">
+        <h3>Check the fuel</h3>
+        <p class="do">Look in the tank. If it needs filling, use unleaded petrol only, and only when the engine is cool.</p>
+        <p class="why">Petrol vapour can catch fire on a hot engine. Don't overfill, and clean up any spill straight away.</p>
+      </li>
+      <li data-step="tapon" data-tbc data-src="Engine manual needed">
+        <h3>Open the fuel tap</h3>
+        <p class="do">Move the fuel tap lever to on.</p>
+        <p class="why">This lets petrol flow from the tank to the engine.</p>
+      </li>
+      <li data-step="choke" data-tbc data-src="Engine manual needed">
+        <h3>Set the choke for a cold start</h3>
+        <p class="do">If the engine is cold, move the choke lever to choke on.</p>
+        <p class="why">The choke gives a cold engine the richer fuel mix it needs to start.</p>
+      </li>
+      <li data-step="ignition" data-tbc data-src="Engine manual needed">
+        <h3>Turn the ignition on</h3>
+        <p class="do">Turn the ignition switch to on.</p>
+        <p class="why">The engine can't start with this switch off. It is also how you stop the engine, so remember where it is.</p>
+      </li>
+      <li data-step="recoil" data-tbc data-src="Engine manual needed">
+        <h3>Pull the starter cord</h3>
+        <p class="do">Steady the frame with one hand. Pull the cord slowly until you feel resistance, then pull firmly. Repeat until the engine starts.</p>
+        <p class="why">Guide the cord back in. Don't let it snap back. Keep clear of the exhaust, because it gets very hot.</p>
+      </li>
+      <li data-step="chokeoff" data-tbc data-src="Engine manual needed">
+        <h3>Take the choke off</h3>
+        <p class="do">As the engine warms up, move the choke lever gradually to off.</p>
+        <p class="why">Leaving the choke on makes the engine run badly.</p>
+      </li>
+      <li data-step="flow" data-src="Pump manual, page 127">
+        <h3>Check that water is flowing</h3>
+        <p class="do">Look at the end of the discharge hose. Water should start to flow once the pump has primed.</p>
+        <p class="why">If no water comes, don't leave it running dry. Stop the engine, then check the suction hose for air leaks, check the strainer, and fill the pump again.</p>
+      </li>
+      <li data-step="ignitionoff" data-src="Pump manual, page 128">
+        <h3>Stop the engine</h3>
+        <p class="do">Turn the ignition switch to off.</p>
+        <p class="why">This is also how to stop it in a hurry, so make sure everyone nearby knows where the switch is.</p>
+      </li>
+      <li data-step="tapoff" data-src="Pump manual, pages 121 and 128">
+        <h3>Close the fuel tap</h3>
+        <p class="do">Move the fuel tap lever to off.</p>
+        <p class="why">It must be off before you move the machine in a vehicle, so that fuel can't leak.</p>
+      </li>
+      <li data-step="drain" data-src="Pump manual, page 129">
+        <h3>Drain the pump</h3>
+        <p class="do">Take out the drain plug at the bottom of the pump and let the water run out. Then put the plug back.</p>
+        <p class="why">If the water was dirty or salty, flush the pump with clean water first. For long storage, take both hoses off as well.</p>
+      </li>
+    </ol>
+
+    <h2>Parts of the machine</h2>
+    <dl id="parts">
+      <div data-part="pump"><dt>Water pump</dt><dd>Clips on to the engine. It can move up to one thousand litres a minute. It is for water only, not sludge, sand or mud.</dd></div>
+      <div data-part="inlet"><dt>Suction port</dt><dd>Water comes in here, at the front. The suction hose clamps on with a rubber gasket.</dd></div>
+      <div data-part="strainer"><dt>Strainer</dt><dd>Sits on the end of the suction hose, under the water. It keeps out stones and debris. Keep it clean.</dd></div>
+      <div data-part="suctionhose"><dt>Suction hose</dt><dd>Carries water up to the pump. It has a clamp and gasket at one end and a strainer at the other. Keep it short and straight.</dd></div>
+      <div data-part="dischargehose"><dt>Discharge hose</dt><dd>Carries water away from the pump. Shown here as two lengths joined together. Lay it straight, with no sharp bends.</dd></div>
+      <div data-part="clamp"><dt>Hose clamp</dt><dd>Tightens around the end of the hose to hold it on the port. There is one on each hose.</dd></div>
+      <div data-part="gasket"><dt>Gasket</dt><dd>A rubber ring that seals the joint between the hose and the port. Check that it is in place and sitting flat.</dd></div>
+      <div data-part="joiner"><dt>Hose joiner</dt><dd>Connects two lengths of discharge hose to reach further. BERT's own fittings may look different.</dd></div>
+      <div data-part="outlet"><dt>Discharge port</dt><dd>Water leaves here, near the top of the pump, through the discharge hose.</dd></div>
+      <div data-part="plug"><dt>Filler plug</dt><dd>Take this out to fill the pump with water before starting.</dd></div>
+      <div data-part="drain"><dt>Drain plug</dt><dd>Lets the water out of the pump after use.</dd></div>
+      <div data-part="frame"><dt>Mounting frame</dt><dd>Folds out to support the pump. A locking lever on each side holds it in place.</dd></div>
+      <div data-part="brake"><dt>Wheel brake</dt><dd>Locks the wheels so the machine can't move while it is running.</dd></div>
+      <div data-part="tank"><dt>Fuel tank</dt><dd>Holds unleaded petrol for the engine. Let the engine cool before you open the cap.</dd></div>
+      <div data-part="oil"><dt>Oil dipstick</dt><dd>Shows the engine oil level. The engine cuts out if the oil is too low.</dd></div>
+      <div data-part="tap"><dt>Fuel tap</dt><dd>Opens and closes the fuel supply. Close it after use and before moving the machine in a vehicle.</dd></div>
+      <div data-part="choke"><dt>Choke lever</dt><dd>Helps a cold engine to start. Take the choke off as the engine warms up.</dd></div>
+      <div data-part="ignition"><dt>Ignition switch</dt><dd>Turns the engine on and off. Use this to stop the engine.</dd></div>
+      <div data-part="recoil"><dt>Starter cord</dt><dd>Pull this to start the engine.</dd></div>
+      <div data-part="exhaust"><dt>Exhaust</dt><dd>Gets very hot and gives off poisonous fumes. Don't touch it, and never run the engine indoors.</dd></div>
+    </dl>
+    <p class="small">Pump steps come from the Evolution DWP1000 manual. The 3D model is a simplified training illustration made for BERT, not an Evolution product drawing, and its colours and proportions are approximate. The hoses and fittings are generic ones, not copies of BERT's. The voice is computer generated. 3D display uses <a href="vendor/LICENSE-three.txt">three.js</a>.</p>
+  </section>
+</main>
+</body>
+</html>
