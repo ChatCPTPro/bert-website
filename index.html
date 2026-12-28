@@ -3,21 +3,257 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Brockham Emergency Response Team</title>
-<meta name="description" content="The Brockham Emergency Response Team (BERT) website is at bertbrockham.org.uk.">
-<link rel="canonical" href="https://bertbrockham.org.uk/">
-<meta http-equiv="refresh" content="0; url=https://bertbrockham.org.uk/">
+<title>BERT | Community Support in the Countryside</title>
+<meta name="description" content="If you need BERT’s urgent assistance, call 01302 GO BERT (01302 462378).">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Spectral:wght@400;500&display=swap">
 <style>
-  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#E7E6DB;color:#232E27;font:1.25rem/1.6 Georgia,serif}
-  main{padding:1.5rem;max-width:34rem;text-align:center}
-  h1{font-size:1.8rem;font-weight:400;line-height:1.25}
-  a{color:#2E4636}
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    color-scheme:light;
+    --paper:#E7E6DB;
+    --paper-2:#DFDDCE;
+    --ink:#232E27;
+    --ink-soft:#54604F;
+    --line:#C7C3AF;
+    --estate:#2E4636;
+    --estate-2:#263B2D;
+    --on-estate:#E9E7D6;
+    --on-estate-soft:#B0C0AC;
+    --moss:#5C7452;
+    --water:#5E7E92;
+    --award-ink:#C3A2E6;
+    --brass:#A9823F;
+    --focus:#A9823F;
+    --wrap:1120px;
+    --measure:62ch;
+    --pad:clamp(1.25rem,5vw,4rem);
+    --section:clamp(4rem,9vw,7.5rem);
+  }
+
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font:400 1.125rem/1.7 "Spectral","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+  body::before{
+    content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity:.035;mix-blend-mode:multiply;
+  }
+
+  .defs{position:absolute;width:0;height:0;overflow:hidden}
+  .wrap{max-width:var(--wrap);margin-inline:auto;padding-inline:var(--pad)}
+  .section{padding-block:var(--section)}
+  p,h1{margin:0}
+  p+p{margin-top:1.2rem}
+  a{color:inherit;text-decoration:underline;text-decoration-color:var(--brass);text-decoration-thickness:2px;text-underline-offset:.18em}
+  a:hover{text-decoration-color:currentColor}
+  :focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+
+  .brand{padding-block:1.8rem 0}
+  h1{font:400 clamp(2rem,5.4vw,3.9rem)/1.16 "Marcellus",Georgia,serif;letter-spacing:.12em}
+  .brand img{display:block;width:clamp(170px,24vw,280px);height:auto;margin-block:.6rem 1rem}
+  .brand p{color:var(--ink-soft);font:400 1rem/1.5 "Marcellus",Georgia,serif}
+
+  .urgent{font:400 clamp(1.25rem,2.7vw,1.95rem)/1.3 "Marcellus",Georgia,serif;
+    padding-block:clamp(1.4rem,3vw,2.2rem) clamp(.8rem,2vw,1.4rem)}
+  .urgent a,.urgent span{white-space:nowrap}
+  .valley{max-height:56vh;overflow:hidden;line-height:0;
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 15%,#000 94%,transparent 100%);
+    mask-image:linear-gradient(to bottom,transparent 0,#000 15%,#000 94%,transparent 100%)}
+  .valley svg,.plate svg{width:100%;height:auto;display:block}
+
+  .split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(2rem,6vw,4.5rem);align-items:center}
+  .plate{border:1px solid var(--line);padding:.7rem;background:var(--paper-2)}
+  .plate svg{aspect-ratio:4/3}
+  .submit{font-size:1.3rem;line-height:1.55;overflow-wrap:anywhere}
+
+  .give{background:var(--paper-2);border-top:1px solid var(--line)}
+  .four{display:grid;grid-template-columns:repeat(2,minmax(0,170px));gap:1.5rem;justify-content:center}
+  .four svg{width:100%;height:auto;display:block}
+  .btn{display:inline-block;margin-top:2rem;padding:1rem 2rem;background:var(--estate);color:#F3F1E3;
+    font:400 1.2rem/1.3 "Marcellus",Georgia,serif;text-decoration:none}
+  .btn:hover{background:var(--ink);color:var(--paper)}
+
+  .thanks{background:var(--estate);color:var(--on-estate);text-align:center;padding-block:clamp(2.5rem,7vw,5rem);
+    font:400 clamp(2.2rem,6vw,3.8rem)/1.2 "Marcellus",Georgia,serif}
+
+  @media (max-width:860px){
+    .split{grid-template-columns:minmax(0,1fr)}
+    .plate svg{aspect-ratio:2/1}
+    .four{grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;order:-1}
+  }
 </style>
 </head>
 <body>
+
+<svg class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="wc1" x="-8%" y="-8%" width="116%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="3" seed="6" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="24" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="0.8"/>
+    </filter>
+    <filter id="wc2" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.016" numOctaves="3" seed="19" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="30" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="1.1"/>
+    </filter>
+    <filter id="wc3" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="11" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="0.7"/>
+    </filter>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" result="t"/>
+      <feColorMatrix in="t" type="matrix" values="0 0 0 0 0.08  0 0 0 0 0.10  0 0 0 0 0.07  0 0 0 0.5 0"/>
+    </filter>
+    <pattern id="rain" width="30" height="70" patternUnits="userSpaceOnUse" patternTransform="rotate(12)">
+      <line x1="3" y1="0" x2="3" y2="30" stroke="#C9D2CF" stroke-width="2" stroke-opacity="0.42" stroke-linecap="round"/>
+    </pattern>
+  </defs>
+</svg>
+
+<header class="wrap brand">
+  <h1>BERT</h1>
+  <img src="bert-logo.png" alt="BERT badger logo" width="568" height="412">
+  <p>Community Support in the Countryside</p>
+</header>
+
 <main>
-  <h1>Brockham Emergency Response Team</h1>
-  <p>The BERT website is at <a href="https://bertbrockham.org.uk/">bertbrockham.org.uk</a>.</p>
+  <section>
+    <div class="wrap">
+      <p class="urgent">If you need BERT’s urgent assistance, call <a href="tel:+441302462378">01302 GO BERT</a> <span>(01302 462378).</span></p>
+    </div>
+    <div class="valley">
+      <svg viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+        <rect width="1200" height="560" fill="#ECE9DC"/>
+        <g filter="url(#wc1)" style="mix-blend-mode:multiply">
+          <rect x="-20" y="-20" width="1240" height="360" fill="#B9C7C4" fill-opacity="0.55"/>
+        </g>
+        <g filter="url(#wc2)" style="mix-blend-mode:multiply">
+          <path d="M-20,250 C180,205 330,235 520,215 C720,196 900,238 1220,210 L1220,344 L-20,344 Z" fill="#9DB29A" fill-opacity="0.6"/>
+        </g>
+        <g filter="url(#wc1)" style="mix-blend-mode:multiply">
+          <path d="M-20,300 C160,270 300,300 470,285 C700,265 950,300 1220,280 L1220,404 L-20,404 Z" fill="#84A07C" fill-opacity="0.62"/>
+        </g>
+        <g filter="url(#wc3)" style="mix-blend-mode:multiply">
+          <path d="M416,262 l10,-48 l10,48 z" fill="#54634C" fill-opacity="0.7"/>
+        </g>
+        <g filter="url(#wc2)" style="mix-blend-mode:multiply">
+          <path d="M-20,320 q60,-30 120,-6 q70,26 140,2 q80,-30 160,-2 q70,24 150,0 q90,-28 170,-2 q80,26 170,2 q90,-26 160,0 L1220,362 L-20,362 Z" fill="#5B7550" fill-opacity="0.55"/>
+        </g>
+        <g filter="url(#wc3)" style="mix-blend-mode:multiply">
+          <ellipse cx="250" cy="332" rx="46" ry="34" fill="#8A9A5B" fill-opacity="0.5"/>
+          <ellipse cx="884" cy="328" rx="54" ry="38" fill="#8A9A5B" fill-opacity="0.5"/>
+          <ellipse cx="1082" cy="338" rx="40" ry="30" fill="#8A9A5B" fill-opacity="0.5"/>
+        </g>
+        <g filter="url(#wc1)" style="mix-blend-mode:multiply">
+          <rect x="-20" y="360" width="1240" height="220" fill="#A9B678" fill-opacity="0.6"/>
+        </g>
+        <g filter="url(#wc2)" style="mix-blend-mode:multiply">
+          <path d="M40,470 C220,440 420,468 600,452 C820,432 1000,470 1200,452 L1200,540 C980,556 700,540 480,548 C300,554 140,540 40,536 Z" fill="#7C9AAE" fill-opacity="0.62"/>
+        </g>
+        <g filter="url(#wc3)" style="mix-blend-mode:screen">
+          <path d="M120,486 C300,472 520,492 760,480" stroke="#D3DFE2" stroke-width="6" fill="none" stroke-opacity="0.5"/>
+          <path d="M300,516 C520,506 760,520 980,510" stroke="#D3DFE2" stroke-width="4" fill="none" stroke-opacity="0.4"/>
+        </g>
+        <g filter="url(#wc1)" style="mix-blend-mode:multiply">
+          <path d="M-20,520 C160,496 360,520 560,512 C640,509 700,500 760,470 C900,486 1060,470 1220,486 L1220,580 L-20,580 Z" fill="#575A3B" fill-opacity="0.6"/>
+        </g>
+        <g filter="url(#wc3)" style="mix-blend-mode:multiply" stroke="#3D4A2C" stroke-width="3" stroke-linecap="round" stroke-opacity="0.7" fill="none">
+          <path d="M90,540 C86,516 92,502 88,486"/>
+          <path d="M104,542 C108,520 100,506 106,488"/>
+          <path d="M120,544 C116,524 122,508 118,494"/>
+          <path d="M1042,540 C1038,520 1044,506 1040,490"/>
+          <path d="M1058,542 C1062,522 1054,508 1060,492"/>
+        </g>
+        <rect width="1200" height="560" filter="url(#grain)" opacity="0.06" style="mix-blend-mode:multiply"/>
+      </svg>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div>
+        <p class="submit">Submissions for publication by BERT should be made to <a href="mailto:bert.brockham@gmail.com">bert.brockham@gmail.com</a>.</p>
+        <p>BERT operates under the charity name, Community Support in the Countryside (Charity no. 1171175). BERT makes every effort to ensure that the information circulated in its emails or published on its website, which is provided for general community information purposes only, is accurate and up-to-date. BERT cannot accept any responsibility for any loss or inconvenience caused by reliance on such information. Links to other websites or messages copied in any email do not imply BERT’s endorsement of them. BERT cannot be responsible for information contained on such emails or other websites.</p>
+      </div>
+      <div class="plate">
+        <svg viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+          <rect width="1200" height="320" fill="#ECE9DC"/>
+          <g filter="url(#wc1)" style="mix-blend-mode:multiply"><rect x="-20" y="-20" width="1240" height="210" fill="#9AA39C" fill-opacity="0.6"/></g>
+          <g filter="url(#wc2)" style="mix-blend-mode:multiply"><path d="M-20,124 C200,98 380,122 560,110 C780,96 980,122 1220,106 L1220,190 L-20,190 Z" fill="#7E837A" fill-opacity="0.5"/></g>
+          <g filter="url(#wc3)" style="mix-blend-mode:multiply" stroke="#40402F" stroke-opacity="0.6" fill="none" stroke-width="3">
+            <path d="M110,156 C142,124 174,156 206,128 C238,156 270,130 302,156"/>
+            <path d="M880,156 C912,126 944,156 976,130 C1008,156 1040,128 1072,156"/>
+          </g>
+          <g filter="url(#wc3)" style="mix-blend-mode:multiply"><rect x="556" y="118" width="20" height="26" fill="#D69A45" fill-opacity="0.9"/></g>
+          <g filter="url(#wc2)" style="mix-blend-mode:multiply"><path d="M-20,206 C240,184 520,220 760,202 C960,188 1080,216 1220,206 L1220,340 L-20,340 Z" fill="#5F5A44" fill-opacity="0.6"/></g>
+          <g filter="url(#wc1)" style="mix-blend-mode:multiply"><path d="M-20,240 C260,222 540,250 820,232 C1000,222 1120,246 1220,238 L1220,340 L-20,340 Z" fill="#6E7C86" fill-opacity="0.5"/></g>
+          <g filter="url(#wc3)" style="mix-blend-mode:screen"><path d="M200,262 C360,256 560,270 760,260" stroke="#D7DCDA" stroke-opacity="0.4" stroke-width="4" fill="none"/></g>
+          <rect width="1200" height="320" fill="url(#rain)"/>
+          <rect width="1200" height="320" filter="url(#grain)" opacity="0.05" style="mix-blend-mode:multiply"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="section give">
+    <div class="wrap split">
+      <div>
+        <p>If you would like to make an online donation to BERT, please click on the green ‘Make a donation’ button, below. If you would like to donate by cheque, please drop it in to Trevor Anderson (BERT Treasurer), 52 Brockham Lane, Brockham, RH3 7EH. Cheques should be made payable to ‘Community Support in the Countryside’.</p>
+        <p>If you would like to contribute in any other way, please do not hesitate to contact BERT.</p>
+        <a class="btn" href="https://www.justgiving.com/charity/c-s-c">Make a donation</a>
+      </div>
+      <div class="four">
+        <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+                <g filter="url(#wc3)" style="mix-blend-mode:multiply">
+                  <rect x="12" y="60" width="42" height="18" rx="9" fill="#9C8A5E" fill-opacity="0.82"/>
+                  <rect x="58" y="60" width="42" height="18" rx="9" fill="#9C8A5E" fill-opacity="0.82"/>
+                  <rect x="28" y="44" width="42" height="18" rx="9" fill="#8C7B50" fill-opacity="0.82"/>
+                  <rect x="70" y="44" width="32" height="18" rx="9" fill="#8C7B50" fill-opacity="0.82"/>
+                  <rect x="44" y="28" width="42" height="18" rx="9" fill="#9C8A5E" fill-opacity="0.82"/>
+                </g>
+                <g filter="url(#wc2)" style="mix-blend-mode:multiply">
+                  <path d="M0,84 C24,74 40,90 64,82 C84,75 100,88 120,82 L120,120 L0,120 Z" fill="#6E93A6" fill-opacity="0.7"/>
+                </g>
+              </svg>
+        <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+                <g filter="url(#wc3)" style="mix-blend-mode:multiply">
+                  <path d="M0,58 C30,52 44,70 60,64 C78,58 92,64 120,58 L120,120 L0,120 Z" fill="#6F8A56" fill-opacity="0.7"/>
+                  <path d="M26,88 C48,79 72,79 94,88 C74,100 46,100 26,88 Z" fill="#5E7E92" fill-opacity="0.72"/>
+                </g>
+                <g filter="url(#wc3)" style="mix-blend-mode:multiply" stroke="#4A4636" stroke-width="4" stroke-linecap="round">
+                  <line x1="88" y1="16" x2="70" y2="72"/>
+                </g>
+                <g filter="url(#wc3)" style="mix-blend-mode:multiply"><path d="M64,66 l16,6 l-6,17 l-16,-6 z" fill="#7A7460" fill-opacity="0.85"/></g>
+              </svg>
+        <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+                <g filter="url(#wc3)" style="mix-blend-mode:multiply">
+                  <path d="M40,44 h34 l6,54 h-46 z" fill="#C7BE9E" fill-opacity="0.88"/>
+                  <path d="M40,44 q17,-15 34,0" fill="none" stroke="#8A8362" stroke-width="3"/>
+                  <rect x="78" y="58" width="17" height="40" rx="5" fill="#7FA0A6" fill-opacity="0.82"/>
+                  <rect x="82" y="49" width="9" height="11" fill="#7FA0A6" fill-opacity="0.82"/>
+                </g>
+              </svg>
+        <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+                <g filter="url(#wc3)" style="mix-blend-mode:multiply">
+                  <path d="M28,58 l64,0 l-6,44 l-52,0 z" fill="#B79A6B" fill-opacity="0.88"/>
+                  <path d="M28,58 l-8,-13 l60,0 l8,13 z" fill="#C9AE80" fill-opacity="0.82"/>
+                  <path d="M92,58 l8,-13 l-60,0 l-8,13 z" fill="#A98C5E" fill-opacity="0.82"/>
+                  <rect x="44" y="42" width="16" height="22" rx="3" fill="#8C9AA0" fill-opacity="0.88"/>
+                  <ellipse cx="73" cy="52" rx="13" ry="9" fill="#B87B45" fill-opacity="0.85"/>
+                </g>
+              </svg>
+      </div>
+    </div>
+  </section>
 </main>
+
+<p class="thanks">Thank You!</p>
+
 </body>
 </html>
