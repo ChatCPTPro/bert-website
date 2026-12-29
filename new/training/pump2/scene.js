@@ -13,7 +13,6 @@ const rnd = () => { s0 = (s0 * 16807) % 2147483647; return s0 / 2147483647; };  
 /* ---------- where things are ---------- */
 export const WATER = -.9;                         // level of the ditch water
 export const EDDY = { x: -12, z: 1, r: 2.5 };      // above the strainer
-export const LANDING = { x: 13.2, z: 7.6 };        // where the water lands on the road
 const ROAD = [9, 44];
 const ditch = z => -12 + 1.3 * Math.sin((z - 1) * .06) * smooth(12, 34, Math.abs(z - 1));
 export const roadY = z => .03 * (Math.max(-130, Math.min(60, z)) - 6);
@@ -103,7 +102,7 @@ export function buildScene() {
     const n = fbm(u * 8, v * 8, 8, 5), f = noise(u * 64, v * 64, 64), k = .62 + n * .5 + (f - .5) * .34;
     return [94 * k + 16 * n, 112 * k, 56 * k];
   });
-  const groundGeo = grid(xs, zs, (x, z) => height(x, z) - (x > ROAD[0] + .6 && x < ROAD[1] - .6 ? .5 : 0), .11);
+  const groundGeo = grid(xs, zs, (x, z) => height(x, z) - (x > ROAD[0] + .3 && x < ROAD[1] - .6 ? .5 : x > ROAD[0] - .2 && x < ROAD[1] ? .06 : 0), .11);
   { // muddier towards the ditch and along the edge of the road
     const p = groundGeo.attributes.position, c = new Float32Array(p.count * 3);
     for (let i = 0; i < p.count; i++) {
@@ -293,57 +292,82 @@ export function buildScene() {
   }
 
   /* ---------- water running down the road ---------- */
-  const LONG = 110, ACROSS = 14, REACH = 125;
-  const middle = d => LANDING.x + 1.2 * smooth(0, 14, d) + 1.5 * Math.sin(d * .075) * smooth(6, 40, d);
-  const half = (d, extra) => (d < 0 ? 2.6 * Math.sqrt(Math.max(0, 1 - (d / 2.6) ** 2)) : mix(2.6, 5.6, smooth(0, 70, d)) + .5 * (noise(d * .35 + 60, 5, 64) - .5) * smooth(0, 5, d)) + extra;
-  const sheet = (extra, lift, m) => {
+  // One surface from the mouth of the hose: a thick gush that flattens into a fan, swings round
+  // downhill and runs away along the lane. `d` is the distance the water has travelled.
+  const LONG = 170, ACROSS = 18, REACH = 135, BEND = 4.3, OUT = { x: 9.8, z: 7.6 }, TURN = 1 + BEND * Math.PI / 2;
+  const path = d => {
+    if (d < 1) return [OUT.x + d, OUT.z, 1, 0];
+    if (d < TURN) { const a = (d - 1) / BEND; return [OUT.x + 1 + Math.sin(a) * BEND, OUT.z - BEND + Math.cos(a) * BEND, Math.cos(a), -Math.sin(a)]; }
+    const r = d - TURN;
+    return [OUT.x + 1 + BEND - 2.2 * smooth(0, 50, r) + 1.1 * Math.sin(r * .07) * smooth(4, 40, r), OUT.z - BEND - r, 0, -1];
+  };
+  const half = d => mix(mix(.35, 2.5, smooth(.2, 5.5, d)), 5.4, smooth(6, 80, d)) + .6 * (noise(d * .45 + 60, 5, 64) - .5) * smooth(3, 9, d);
+  const rise = d => .12 * (1 - smooth(.2, .9, d));          // leaves the hose just clear of the road
+  const thick = d => .68 * Math.exp(-((d / 1.7) ** 1.5)) + .1 * Math.exp(-(((d - 4.2) / 1.1) ** 2));     // the second part is the ridge where fast water meets slow
+  const sheet = (extra, lift, m, body, alpha) => {
     const p = [], uv = [], c = [], idx = [], W = ACROSS + 1;
     for (let j = 0; j <= LONG; j++) {
-      const d = -2.6 + (REACH + 2.6) * (j / LONG) ** 1.35, w = half(d, extra), mid = middle(d);
+      const d = REACH * (j / LONG) ** 1.7, [x0, z0, dx, dz] = path(d), w = half(d) + extra * smooth(-.5, 2, d);
       for (let i = 0; i <= ACROSS; i++) {
-        const u = i / ACROSS * 2 - 1, x = Math.max(ROAD[0] - .2, mid + u * w), z = LANDING.z - d;
-        const ragged = .1 * (noise(d * .9 + 30, i * .5, 64) - .5);
-        p.push(x, roadY(z) + lift, z); uv.push(u * w * .16, d * .05); c.push(1, 1, 1, (1 - smooth(.7 + ragged, 1, Math.abs(u))) * smooth(-2.6, -1.8, d) * (1 - smooth(REACH * .7, REACH, d)));
-        if (j < LONG && i < ACROSS) { const a = j * W + i; idx.push(a, a + 1, a + W, a + 1, a + W + 1, a + W); }
+        const u = i / ACROSS * 2 - 1, x = Math.max(ROAD[0] - .2, x0 - dz * u * w), z = z0 + dx * u * w;
+        p.push(x, roadY(z) + lift + (body ? rise(d) + thick(d) * Math.sqrt(Math.max(0, 1 - u * u)) : 0), z);
+        uv.push(u * .5, .11 * (d - 2 * (1 - Math.exp(-d / 4))));
+        c.push(1, 1, 1, alpha(d, Math.abs(u), i) * (1 - smooth(REACH * .7, REACH, d)));
+        if (j < LONG && i < ACROSS) { const a = j * W + i; idx.push(a, a + W, a + 1, a + 1, a + W, a + W + 1); }
       }
     }
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.BufferAttribute(new Float32Array(p), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(uv), 2));
     g.setAttribute('color', new T.BufferAttribute(new Float32Array(c), 4)); g.setIndex(idx); g.computeVertexNormals();
-    const s = put(g, m); s.renderOrder = lift * 100; return s;
+    m.side = T.DoubleSide;
+    const o = put(g, m); o.renderOrder = lift * 100; o.frustumCulled = false; return o;
   };
-  const streaks = texture(256, 256, (u, v) => {
-    const f = smooth(.55, .82, fbm(u * 16, v * 4, 4, 4)) * .85 + smooth(.72, .95, noise(u * 32, v * 16, 16)) * .3;
-    return [mix(104, 226, f), mix(106, 230, f), mix(92, 226, f), mix(150, 240, f)];
+  // Noise that repeats separately in each direction, so streaks can be long and thin.
+  const tile = (x, y, wx, wy) => {
+    const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+    const at = (a, b) => lattice[(((a % wx) + wx) % wx) + 64 * (((b % wy) + wy) % wy) & 4095];
+    return mix(mix(at(xi, yi), at(xi + 1, yi), u), mix(at(xi, yi + 1), at(xi + 1, yi + 1), u), v);
+  };
+  // Foam: broken, wandering threads with fine bubbles between them.
+  const froth = texture(512, 512, (u, v) => {
+    const wx = u + .06 * (tile(u * 6, v * 5, 6, 5) - .5), wy = v + .1 * (tile(u * 5 + 9, v * 4, 5, 4) - .5);
+    const thread = (a, b) => 1 - Math.abs(2 * (.65 * tile(wx * a, wy * b, a, b) + .35 * tile(wx * a * 2, wy * b * 2, a * 2, b * 2)) - 1);
+    const lines = smooth(.86, 1, thread(14, 5)) * .8 + smooth(.88, 1, thread(26, 11)) * .55, patch = smooth(.3, .7, tile(u * 7, v * 6 + 3, 7, 6));
+    const fizz = smooth(.62, .95, tile(u * 64, v * 48, 64, 48)) * .5;
+    return [236, 238, 230, 255 * clamp(lines * (.35 + .65 * patch) + fizz * patch)];
   });
-  const run = ripples.clone(); run.needsUpdate = true; run.repeat.set(2, 2.4);
-  const damp = sheet(1.5, .03, new T.MeshStandardMaterial({ color: 0x101214, roughness: .25, transparent: true, opacity: .62, vertexColors: true, depthWrite: false }));
-  const flowMat = new T.MeshStandardMaterial({ map: streaks, normalMap: run, roughness: .08, transparent: true, vertexColors: true, depthWrite: false });
-  flowMat.normalScale = new T.Vector2(.5, .5);
-  const stream = sheet(0, .07, flowMat);
-  // Spray where it lands, and bubbles carried down the road.
-  const SPRAY = 150, spray = new T.InstancedMesh(new T.SphereGeometry(.11, 7, 5), std(0xdfe6e2, .15, { transparent: true, opacity: .8 }), SPRAY);
+  const run = ripples.clone(); run.needsUpdate = true; run.repeat.set(1.6, 1.6);
+  const edge = (a, i, d) => 1 - smooth(.72 + .16 * (noise(d * .8 + 30, i > 9 ? 3 : 11, 64) - .5), 1, a);
+  const damp = sheet(1.3, .03, new T.MeshStandardMaterial({ color: 0x111315, roughness: .3, transparent: true, opacity: .6, vertexColors: true, depthWrite: false }), false, (d, a) => 1 - smooth(.6, 1, a));
+  const flowMat = new T.MeshStandardMaterial({ color: 0x6f6c58, normalMap: run, roughness: .06, transparent: true, vertexColors: true, depthWrite: false });
+  flowMat.normalScale = new T.Vector2(.55, .55);
+  const stream = sheet(0, .06, flowMat, true, (d, a, i) => mix(edge(a, i, d), 1, 1 - smooth(.2, 1.6, d)) * mix(.95, .5, smooth(.5, 9, d)));
+  const foamMat = new T.MeshStandardMaterial({ map: froth, roughness: .7, transparent: true, vertexColors: true, depthWrite: false });
+  const foam = sheet(0, .075, foamMat, true, (d, a, i) => edge(a, i, d) * Math.min(1, .32 + .75 * Math.exp(-((d / 7) ** 2)) + .35 * smooth(.45, .8, a) * Math.exp(-d / 40)));
+  // Fine spray around the fan, and small bubbles carried down the road.
+  const SPRAY = 170, spray = new T.InstancedMesh(new T.SphereGeometry(.042, 6, 5), std(0xe6ebe6, .2, { transparent: true, opacity: .7 }), SPRAY);
   const drop = Array.from({ length: SPRAY }, () => [rnd(), rnd(), rnd(), rnd()]);
   spray.frustumCulled = false; root.add(spray);
 
   function pose(s, time, dt, quiet) {
     swirl(s.draw, quiet ? 1 : time); float(s.draw, quiet ? 0 : dt);
     const t = quiet ? 1 : time;
-    still1.offset.set(t * .012, t * .02); run.offset.set(0, -t * 1.1); streaks.offset.set(0, -t * .85);
-    const on = s.wet > .005, rows = Math.max(1, Math.floor(LONG * Math.min(1, .05 + s.wet * .95)));
-    damp.visible = stream.visible = on;
-    for (const g of [damp.geometry, stream.geometry]) g.setDrawRange(0, rows * ACROSS * 6);
-    flowMat.opacity = .25 + .75 * Math.min(1, s.wet * 6);
+    still1.offset.set(t * .012, t * .02); run.offset.set(t * .03, -t * 1.35); froth.offset.set(0, -t * .85);
+    const on = s.wet > .005, rows = Math.max(1, Math.floor(LONG * Math.min(1, .12 + s.wet * .88)));
+    damp.visible = on; stream.visible = foam.visible = on && s.flow > .02;
+    for (const o of [damp, stream, foam]) o.geometry.setDrawRange(0, rows * ACROSS * 6);
+    flowMat.opacity = foamMat.opacity = s.flow; damp.material.opacity = .6 * Math.min(1, s.wet * 6);
     spray.visible = s.flow > .3;
     if (spray.visible) {
       drop.forEach(([a, b, c, d], i) => {
-        if (i % 3) {
-          const u = (a + t * (1.7 + c * .8)) % 1, ang = b * 6.283, out = u * (.7 + 1.5 * c);
-          o.position.set(LANDING.x + .3 + Math.cos(ang) * out + .8 * u, roadY(LANDING.z) + .1 + (1.1 + d * 1.5) * u * (1 - u) * 1.9, LANDING.z + Math.sin(ang) * out);
-          o.scale.setScalar((.45 + d * .8) * s.flow * (1 - u * .5));
-        } else {
-          const far = ((a + t * .16 * (.7 + c * .5)) % 1) * 60 * s.wet, z = LANDING.z - far;
-          o.position.set(middle(far) + (b * 2 - 1) * half(far, 0) * .7, roadY(z) + .1, z); o.scale.set(.9 + d, .35, .9 + d);
+        const side = b * 2 - 1;
+        if (i % 3) {            // hops off the surface as the gush flattens
+          const u = (a + t * (1.5 + c)) % 1, far = .9 + d * 3.6 + u * 1.3, [x, z, dx, dz] = path(far), w = half(far) * side * .95;
+          o.position.set(x - dz * w, roadY(z) + .08 + thick(far) * (1 - side * side) + (.35 + c * .9) * 4 * u * (1 - u) * .45, z + dx * w);
+          o.scale.setScalar((.35 + c * .75) * s.flow);
+        } else {                // carried along
+          const far = 3 + ((a + t * .11 * (.8 + c * .4)) % 1) * 55 * s.wet, [x, z, dx, dz] = path(far), w = half(far) * side * .75;
+          o.position.set(x - dz * w, roadY(z) + .08 + thick(far), z + dx * w); o.scale.set(.6 + d * .7, .3, .6 + d * .7);
         }
         o.rotation.set(0, 0, 0); o.updateMatrix(); spray.setMatrixAt(i, o.matrix);
       });

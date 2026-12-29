@@ -2,7 +2,7 @@
 // x runs along the machine: suction port at the left (-x), wheels at the right (+x).
 // Colours and layout follow shop photographs of the Evolution EVO200 and DWP1000.
 import * as T from './vendor/three.min.js';
-import { WATER, EDDY, LANDING, roadY } from './scene.js?v=4';
+import { WATER, EDDY } from './scene.js?v=5';
 
 const V = (x, y, z) => new T.Vector3(x, y, z);
 const mat = (color, roughness = .6, metalness = .1, extra = {}) =>
@@ -381,10 +381,6 @@ export function buildMachine() {
   hoseOut.add(turn, part('joiner', joiner, V(0, .7, 0), .6));
   root.add(hoseIn, hoseOut);
 
-  // Water leaving the hose and falling on to the road.
-  const jetTop = roadY(LANDING.z), jet = mesh(new T.TubeGeometry(new T.CatmullRomCurve3([V(9.9, .52, 7.6), V(11, .5, 7.6), V(12.2, .36, 7.6), V(LANDING.x + .3, jetTop + .1, 7.6)]), 24, .37, 14), mat(0xb9c4bd, .12, 0, { transparent: true, opacity: .78 }));
-  jet.castShadow = false; root.add(jet);
-
   /* ---------- moving water ---------- */
   const N = 150, drops = new T.InstancedMesh(new T.SphereGeometry(.13, 8, 6), new T.MeshStandardMaterial({ color: 0x58b4e8, roughness: .2 }), N);
   drops.frustumCulled = false; root.add(drops);
@@ -442,7 +438,7 @@ export function buildMachine() {
     engine.position.y = s.run > .5 && !still ? Math.sin(time * 70) * .012 : 0;
 
     const flow = s.flow;
-    drops.visible = flow > .05; jet.visible = flow > .35 && s.hose > .6;
+    drops.visible = flow > .05;
     if (drops.visible) {
       for (let i = 0; i < N; i++) {
         const [r1, r2, r3] = seed[i];
@@ -461,7 +457,7 @@ export function buildMachine() {
         } else {              // the last stretch to the road
           const u = (r1 + time * 2.2) % 1;
           dummy.position.set(10 + u * 3.4, .5 - .4 * u * u + (r2 - .5) * .7, 7.6 + (r3 - .5) * (.7 + u * .8));
-          size = .7 * s.xray;
+          size = 0;          // the road water is drawn with the setting
         }
         dummy.scale.setScalar(size * flow);
         dummy.updateMatrix();
