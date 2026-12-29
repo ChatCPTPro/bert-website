@@ -1,8 +1,8 @@
 // Course logic. All wording comes from the written guide in index.html.
 import * as T from './vendor/three.min.js';
 // Raise ?v= here, in say() and in index.html with every change, so browsers never mix old and new files.
-import { buildMachine } from './model.js?v=3';
-import { buildScene } from './scene.js?v=3';
+import { buildMachine } from './model.js?v=4';
+import { buildScene } from './scene.js?v=4';
 
 const $ = id => document.getElementById(id);
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches;

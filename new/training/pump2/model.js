@@ -2,7 +2,7 @@
 // x runs along the machine: suction port at the left (-x), wheels at the right (+x).
 // Colours and layout follow shop photographs of the Evolution EVO200 and DWP1000.
 import * as T from './vendor/three.min.js';
-import { WATER, EDDY, LANDING, roadY } from './scene.js?v=3';
+import { WATER, EDDY, LANDING, roadY } from './scene.js?v=4';
 
 const V = (x, y, z) => new T.Vector3(x, y, z);
 const mat = (color, roughness = .6, metalness = .1, extra = {}) =>
@@ -347,14 +347,16 @@ export function buildMachine() {
     for (let i = 0; i < SEG; i++) for (let j = 0; j < SIDES; j++) { const a = i * W + j; idx.push(a, a + W, a + 1, a + 1, a + W, a + W + 1); }
     flatGeo.setAttribute('position', new T.BufferAttribute(new Float32Array(nv * 3), 3)); flatGeo.setIndex(idx);
   }
-  const JOIN = .7;
+  const JOIN = .7, LENGTH = outCurve.getLength();
   let shape = -1;
   function inflate(full) {
     if (Math.abs(full - shape) < .002) return;
     shape = full;
     const pos = flatGeo.attributes.position, v = V(0, 0, 0);
     spine.forEach(({ p, across, up, u }, i) => {
-      const firm = Math.max(full, 1 - Math.min(1, u / .09), 1 - Math.min(1, Math.abs(u - JOIN) / .05));
+      // Stay round inside the coupling and the joiner, then taper to flat just outside them.
+      const taper = d => 1 - Math.max(0, Math.min(1, d / 1.7));
+      const firm = Math.max(full, taper(u * LENGTH - .65), taper(Math.abs(u - JOIN) * LENGTH - 1.05));
       const f = firm * firm * (3 - 2 * firm), w = .6 + (.42 - .6) * f, h = .07 + (.42 - .07) * f, down = p.y < 1 ? (.42 - h) : 0;
       const crease = (1 - f) * .035 * Math.sin(u * 90);
       for (let j = 0; j <= SIDES; j++) {
