@@ -34,7 +34,8 @@
     --section:clamp(4rem,9vw,7.5rem);
   }
 
-  html{-webkit-text-size-adjust:100%}
+  html{-webkit-text-size-adjust:100%;scroll-padding-top:3.65rem}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
   body{margin:0;background:var(--paper);color:var(--ink);
     font:400 1.125rem/1.7 "Spectral","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
   body::before{
@@ -51,6 +52,14 @@
   a{color:inherit;text-decoration:underline;text-decoration-color:var(--brass);text-decoration-thickness:2px;text-underline-offset:.18em}
   a:hover{text-decoration-color:currentColor}
   :focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+
+  .menu{position:sticky;top:0;z-index:10;background:var(--estate);color:var(--on-estate)}
+  .menu ul{display:flex;gap:clamp(1rem,4vw,2.5rem);margin-block:0;list-style:none}
+  .menu a{display:block;padding:.9rem 0 .65rem;border-bottom:.25rem solid transparent;
+    font:400 clamp(1rem,2.4vw,1.15rem)/1.6 "Marcellus",Georgia,serif;text-decoration:none;white-space:nowrap}
+  .menu a:hover{border-color:var(--on-estate-soft)}
+  .menu a[aria-current]{border-color:#D9B36A}
+  .menu a:focus-visible{outline-color:var(--on-estate);outline-offset:-3px}
 
   .brand{padding-block:1.8rem 0}
   h1{font:400 clamp(2rem,5.4vw,3.9rem)/1.16 "Marcellus",Georgia,serif;letter-spacing:.12em}
@@ -116,7 +125,15 @@
   </defs>
 </svg>
 
-<header class="wrap brand">
+<nav class="menu" aria-label="Page sections">
+  <ul class="wrap">
+    <li><a href="#top">Urgent help</a></li>
+    <li><a href="#submissions">Submissions</a></li>
+    <li><a href="#donate">Donate</a></li>
+  </ul>
+</nav>
+
+<header class="wrap brand" id="top">
   <h1>BERT</h1>
   <img src="bert-logo.png" alt="BERT badger logo" width="568" height="412">
   <p>Community Support in the Countryside</p>
@@ -175,7 +192,7 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" id="submissions" aria-label="Submissions">
     <div class="wrap split">
       <div>
         <p class="submit">Submissions for publication by BERT should be made to <a href="mailto:bert.brockham@gmail.com">bert.brockham@gmail.com</a>.</p>
@@ -201,7 +218,7 @@
     </div>
   </section>
 
-  <section class="section give">
+  <section class="section give" id="donate" aria-label="Donate">
     <div class="wrap split">
       <div>
         <p>If you would like to make an online donation to BERT, please click on the green ‘Make a donation’ button, below. If you would like to donate by cheque, please drop it in to Trevor Anderson (BERT Treasurer), 52 Brockham Lane, Brockham, RH3 7EH. Cheques should be made payable to ‘Community Support in the Countryside’.</p>
@@ -255,5 +272,22 @@
 
 <p class="thanks">Thank You!</p>
 
+<script>
+  // Underline the menu heading for the section being read.
+  (() => {
+    const links = [...document.querySelectorAll('.menu a')], parts = links.map(a => document.querySelector(a.hash));
+    let chosen = -1;      // a heading just chosen stays marked until the reader scrolls for themselves
+    const mark = () => {
+      const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 2 && scrollY > 0;
+      let now = end ? parts.length - 1 : 0;
+      if (!end) parts.forEach((p, i) => { if (p.getBoundingClientRect().top < innerHeight * .4) now = i; });
+      if (chosen >= 0) now = chosen;
+      links.forEach((a, i) => i === now ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+    };
+    links.forEach((a, i) => a.addEventListener('click', () => { chosen = i; mark(); }));
+    for (const e of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(e, () => { chosen = -1; }, { passive: true });
+    addEventListener('scroll', mark, { passive: true }); addEventListener('resize', mark); mark();
+  })();
+</script>
 </body>
 </html>
